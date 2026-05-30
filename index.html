@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>茂菁 · 专属相册集</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fef7f0 0%, #f2e7dd 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Noto Sans', sans-serif;
+            padding: 2rem 1rem;
+            color: #2c241e;
+        }
+
+        body.lightbox-open {
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            padding: 0.5rem;
+        }
+
+        .hero h1 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 2.4rem;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            margin-bottom: 0.8rem;
+        }
+
+        .hero h1 .emoji-keep {
+            background: none;
+            -webkit-background-clip: unset;
+            background-clip: unset;
+            color: initial;
+            font-size: inherit;
+        }
+
+        .hero h1 .title-text {
+            background: linear-gradient(135deg, #bf7b4e, #9b4b2e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .hero .sub {
+            font-size: 0.9rem;
+            color: #6a4c38;
+            border-top: 1px solid #dac5b4;
+            border-bottom: 1px solid #dac5b4;
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            background: rgba(255,245,235,0.5);
+            border-radius: 60px;
+            font-weight: 400;
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 250, 245, 0.85);
+            backdrop-filter: blur(4px);
+            border-radius: 2rem;
+            padding: 0.8rem 1.2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid rgba(255,245,235,0.8);
+            text-align: center;
+            flex: 1 0 auto;
+            min-width: 110px;
+        }
+
+        .stat-card.countdown-card {
+            background: linear-gradient(135deg, #fff5eb, #fceae0);
+            border: 1.5px solid #e8c9a8;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card.countdown-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(191,123,78,0.08) 0%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: translate(-10%, -10%); }
+            50% { transform: translate(10%, 10%); }
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #b45f3b;
+            line-height: 1.2;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-number.countdown-num {
+            color: #c7662b;
+            font-size: 2rem;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #7a5a48;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .anniversary-banner {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            border-radius: 2rem;
+            padding: 0.8rem 1.5rem;
+            text-align: center;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 6px 18px rgba(251, 133, 84, 0.18);
+            border: 1px solid #f5c6a0;
+            animation: bannerIn 0.5s ease-out;
+            display: none;
+        }
+
+        .anniversary-banner.show { display: block; }
+
+        .anniversary-banner p {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #8b4225;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        @keyframes bannerIn {
+            from { opacity: 0; transform: scale(0.95) translateY(-8px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .timeline-bar-container {
+            margin: 1rem 0 1.8rem;
+            padding: 0 2rem;
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .timeline-bar-wrapper {
+            position: relative;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            cursor: default;
+        }
+
+        .timeline-bar-line {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #d4b89c, #c49a70, #b45f3b);
+            border-radius: 4px;
+            transform: translateY(-50%);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 22px;
+            height: 22px;
+            background: #fff;
+            border: 2.5px solid #b45f3b;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            z-index: 2;
+        }
+
+        .timeline-dot::after {
+            content: attr(data-order);
+            position: absolute;
+            bottom: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: #b45f3b;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0.7;
+            transition: opacity 0.25s;
+        }
+
+        .timeline-dot:hover,
+        .timeline-dot.active {
+            width: 30px;
+            height: 30px;
+            background: #b45f3b;
+            border-color: #fff;
+            box-shadow: 0 0 0 4px rgba(180,95,59,0.25), 0 4px 14px rgba(0,0,0,0.12);
+            z-index: 3;
+        }
+
+        .timeline-dot:hover::after,
+        .timeline-dot.active::after {
+            opacity: 1;
+            font-size: 0.7rem;
+        }
+
+        .timeline-dot.graduation-dot {
+            border-color: #d4894a;
+            background: #fffaf0;
+        }
+
+        .timeline-dot.graduation-dot:hover,
+        .timeline-dot.graduation-dot.active {
+            background: #d4894a;
+            border-color: #fffaf0;
+            box-shadow: 0 0 0 4px rgba(212,137,74,0.25), 0 4px 14px rgba(0,0,0,0.12);
+        }
+
+        .timeline-label {
+            position: absolute;
+            bottom: -18px;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            color: #9b7b62;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-weight: 500;
+        }
+
+        .timeline-dot:hover + .timeline-label {
+            opacity: 1;
+        }
+
+        .timeline {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .meeting-card {
+            background: #fffefc;
+            border-radius: 2rem;
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0,0,0,0.01);
+            transition: all 0.3s cubic-bezier(0.2, 0, 0, 1);
+            overflow: hidden;
+            cursor: pointer;
+            scroll-margin-top: 20px;
+        }
+
+        .meeting-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 32px -12px rgba(92, 52, 28, 0.15);
+            background: #fffefa;
+        }
+
+        .meeting-card.today-anniversary {
+            border: 2px solid #f5a67f;
+            box-shadow: 0 12px 28px -8px rgba(251, 133, 84, 0.2);
+            background: linear-gradient(135deg, #fffefc, #fff7f0);
+        }
+
+        .meeting-card.today-anniversary:hover {
+            border-color: #e88a5a;
+            box-shadow: 0 20px 32px -12px rgba(251, 133, 84, 0.28);
+        }
+
+        .card-inner {
+            padding: 1.2rem 1.8rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+
+        .card-order {
+            flex-shrink: 0;
+            width: 70px;
+            text-align: center;
+        }
+
+        .order-badge {
+            width: 54px;
+            height: 54px;
+            background: #f2e5db;
+            border-radius: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #aa6e4a;
+            margin: 0 auto;
+            box-shadow: inset 0 0 0 1px rgba(255,245,220,0.8), 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .card-content {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .date-row {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .full-date {
+            font-weight: 700;
+            font-size: 1.45rem;
+            color: #2f241e;
+            letter-spacing: -0.2px;
+        }
+
+        .weekday {
+            font-size: 0.8rem;
+            color: #b47c5a;
+            font-weight: 450;
+        }
+
+        .anniversary-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: #fff0e0;
+            border: 1px solid #f5c6a0;
+            border-radius: 30px;
+            padding: 0.15rem 0.7rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #c7662b;
+            animation: pulseBadge 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseBadge {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(199,102,43,0.3); }
+            50% { box-shadow: 0 0 0 6px rgba(199,102,43,0); }
+        }
+
+        .location-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin: 0.6rem 0;
+        }
+
+        .tag {
+            background: #f4ede7;
+            padding: 0.25rem 0.9rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: #5e3a28;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .city-tag {
+            background: #e8d9cf;
+            color: #7c4d32;
+        }
+
+        .season-tag {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.75rem;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.2rem;
+            font-weight: 500;
+            cursor: default;
+            transition: all 0.3s;
+        }
+
+        .season-spring { background: #fde8ee; color: #c44b6b; }
+        .season-summer { background: #fef3d4; color: #c7862b; }
+        .season-autumn { background: #fae9d9; color: #b5673a; }
+        .season-winter { background: #e2ecf7; color: #4a6c8f; }
+
+        .interval-detail {
+            margin-top: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            border-top: 1px dashed #eedfcb;
+            padding-top: 0.8rem;
+        }
+
+        .gap-badge {
+            background: #f6ede6;
+            border-radius: 40px;
+            padding: 0.25rem 1rem;
+            font-weight: 600;
+            color: #b85c30;
+            font-size: 0.9rem;
+        }
+
+        .gap-first {
+            background: #e2d3c6;
+            color: #7b563c;
+        }
+
+        .remark-area {
+            font-size: 0.75rem;
+            color: #b18262;
+            background: #fff8f2;
+            border-radius: 30px;
+            padding: 0.2rem 0.8rem;
+            max-width: 260px;
+            text-align: right;
+            font-style: italic;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+
+        .celebration-emoji {
+            font-size: 0.8rem;
+            background: #fff0e0;
+            border-radius: 40px;
+            padding: 0.2rem 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 500;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c241ee6;
+            backdrop-filter: blur(8px);
+            color: #ffefdf;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            z-index: 999;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+            font-weight: 500;
+        }
+
+        .lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.82);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: overlayIn 0.25s ease-out;
+        }
+
+        .lightbox-overlay.show {
+            display: flex;
+        }
+
+        @keyframes overlayIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .lightbox-content {
+            background: #fffefc;
+            border-radius: 2.5rem;
+            max-width: 520px;
+            width: 90%;
+            padding: 2.5rem 2rem 2rem;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.35);
+            animation: slideIn 0.35s cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        .lightbox-counter {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #b47c5a;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        .lightbox-date {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #2f241e;
+            margin-bottom: 0.5rem;
+        }
+
+        .lightbox-weekday {
+            font-size: 0.9rem;
+            color: #b47c5a;
+            margin-bottom: 0.6rem;
+        }
+
+        .lightbox-weather {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #b5673a;
+            background: #fef3d4;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            margin-bottom: 1.2rem;
+        }
+
+        .lightbox-locations {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .lightbox-locations .tag {
+            font-size: 0.85rem;
+            padding: 0.35rem 1.1rem;
+        }
+
+        .lightbox-remark {
+            font-size: 0.85rem;
+            color: #b18262;
+            font-style: italic;
+            margin-bottom: 1.8rem;
+            line-height: 1.5;
+        }
+
+        .lightbox-album-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #b45f3b, #8b4225);
+            color: #fff;
+            padding: 0.7rem 2.2rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.25s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(139,66,37,0.3);
+        }
+
+        .lightbox-album-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(139,66,37,0.4);
+            background: linear-gradient(135deg, #c5704a, #9b4b2e);
+        }
+
+        .lightbox-album-btn.pending {
+            background: #e8d9cf;
+            color: #7c4d32;
+            cursor: default;
+            box-shadow: none;
+        }
+
+        .lightbox-album-btn.pending:hover {
+            transform: none;
+            box-shadow: none;
+            background: #e8d9cf;
+        }
+
+        .lightbox-share-btn {
+            display: inline-block;
+            background: #f4ede7;
+            color: #5e3a28;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.25s;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            margin-top: 0.6rem;
+        }
+
+        .lightbox-share-btn:hover {
+            background: #e8d9cf;
+            transform: translateY(-1px);
+        }
+
+        body.dark .lightbox-share-btn {
+            background: #3a2d25;
+            color: #c0a890;
+        }
+
+        body.dark .lightbox-share-btn:hover {
+            background: #4a3828;
+        }
+
+        .share-poster-wrap {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            z-index: -1;
+        }
+
+        .share-poster {
+            width: 640px;
+            padding: 3rem 2.5rem;
+            background: linear-gradient(160deg, #fdf3e7 0%, #f7e5d5 40%, #e8cdb0 100%);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Noto Sans', sans-serif;
+            text-align: center;
+            border-radius: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .share-poster::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -80px;
+            width: 260px;
+            height: 260px;
+            background: radial-gradient(circle, rgba(180,95,59,0.12) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .share-poster::after {
+            content: '';
+            position: absolute;
+            bottom: -60px;
+            left: -60px;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(180,95,59,0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .share-poster * { position: relative; z-index: 1; }
+
+        .share-poster-icon {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .share-poster-title {
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #bf7b4e, #9b4b2e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.8rem;
+            letter-spacing: 2px;
+        }
+
+        .share-poster-number {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #b47c5a;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 1.2rem;
+        }
+
+        .share-poster-date {
+            font-size: 2.6rem;
+            font-weight: 700;
+            color: #2f241e;
+            margin-bottom: 0.3rem;
+        }
+
+        .share-poster-meta {
+            font-size: 1rem;
+            color: #b47c5a;
+            margin-bottom: 1.2rem;
+        }
+
+        .share-poster-weather {
+            display: inline-block;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #b5673a;
+            background: rgba(255,245,230,0.8);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            margin-bottom: 1.5rem;
+        }
+
+        .share-poster-location {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #5e3a28;
+            margin-bottom: 1.2rem;
+            line-height: 1.6;
+        }
+
+        .share-poster-remark {
+            font-size: 1.1rem;
+            font-style: italic;
+            color: #8b5a3a;
+            margin-bottom: 1.8rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(255,255,255,0.5);
+            border-radius: 2rem;
+            display: inline-block;
+            max-width: 90%;
+        }
+
+        .share-poster-footer {
+            font-size: 0.8rem;
+            color: #b08560;
+            border-top: 1px solid #dac5b4;
+            padding-top: 1rem;
+            letter-spacing: 1px;
+        }
+
+        .lightbox-close {
+            position: fixed;
+            top: 20px;
+            right: 28px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 2.2rem;
+            cursor: pointer;
+            z-index: 1002;
+            transition: opacity 0.2s;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .lightbox-close:hover { opacity: 0.7; }
+
+        .lightbox-nav {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            font-size: 2.5rem;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s;
+            backdrop-filter: blur(4px);
+            line-height: 1;
+        }
+
+        .lightbox-nav:hover {
+            background: rgba(255,255,255,0.22);
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .lightbox-prev { left: max(16px, calc((100vw - 520px) / 2 - 60px)); }
+        .lightbox-next { right: max(16px, calc((100vw - 520px) / 2 - 60px)); }
+
+        .future-note {
+            margin-top: 2.5rem;
+            background: #fffaf5;
+            border-radius: 2rem;
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+            border: 1px solid #ffe0c4;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.04);
+        }
+
+        .future-note p {
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: #bd6a3e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #b1927c;
+            border-top: 1px solid #e3d3c4;
+            padding-top: 1.5rem;
+        }
+
+        @media (max-width: 640px) {
+            .card-inner {
+                padding: 1rem 1.2rem;
+                flex-direction: column;
+                gap: 0.8rem;
+            }
+            .card-order {
+                width: 100%;
+                display: flex;
+                justify-content: flex-start;
+            }
+            .order-badge {
+                margin: 0;
+                width: 46px;
+                height: 46px;
+                font-size: 1.4rem;
+            }
+            .full-date {
+                font-size: 1.2rem;
+            }
+            .interval-detail {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .remark-area {
+                text-align: left;
+                width: 100%;
+            }
+            .timeline-bar-container {
+                padding: 0 0.8rem;
+            }
+            .lightbox-content {
+                padding: 2rem 1.5rem 1.5rem;
+            }
+            .lightbox-date {
+                font-size: 1.6rem;
+            }
+            .lightbox-nav {
+                width: 40px;
+                height: 40px;
+                font-size: 1.8rem;
+            }
+            .lightbox-prev { left: 8px; }
+            .lightbox-next { right: 8px; }
+            .lightbox-close {
+                top: 12px;
+                right: 14px;
+                font-size: 1.8rem;
+            }
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .meeting-card {
+            animation: fadeSlide 0.35s ease-out forwards;
+            opacity: 0;
+        }
+
+        .meeting-card:nth-child(1) { animation-delay: 0.02s; }
+        .meeting-card:nth-child(2) { animation-delay: 0.05s; }
+        .meeting-card:nth-child(3) { animation-delay: 0.08s; }
+        .meeting-card:nth-child(4) { animation-delay: 0.11s; }
+        .meeting-card:nth-child(5) { animation-delay: 0.14s; }
+        .meeting-card:nth-child(6) { animation-delay: 0.17s; }
+        .meeting-card:nth-child(7) { animation-delay: 0.20s; }
+        .meeting-card:nth-child(8) { animation-delay: 0.23s; }
+        .meeting-card:nth-child(9) { animation-delay: 0.26s; }
+
+        .future-note {
+            animation: fadeSlide 0.4s ease-out 0.3s forwards;
+            opacity: 0;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            bottom: 82px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255,250,245,0.9);
+            border: 1px solid #dac5b4;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.35s;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+        }
+
+        body.dark {
+            background: linear-gradient(145deg, #1a1512 0%, #201a14 25%, #1e1813 100%);
+            color: #e0cfbd;
+        }
+
+        body.dark .hero .sub {
+            color: #b8957a;
+            border-color: #4a382a;
+            background: rgba(40,30,24,0.5);
+        }
+
+        body.dark .stat-card {
+            background: rgba(35,28,22,0.9);
+            border-color: rgba(60,45,32,0.8);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        body.dark .stat-card.countdown-card {
+            background: linear-gradient(135deg, #30251a, #2a1f16);
+            border-color: #5a3a28;
+        }
+
+        body.dark .stat-card.countdown-card::before {
+            background: radial-gradient(circle, rgba(191,123,78,0.05) 0%, transparent 70%);
+        }
+
+        body.dark .stat-number {
+            color: #d4895c;
+        }
+
+        body.dark .stat-label {
+            color: #a08068;
+        }
+
+        body.dark .anniversary-banner {
+            background: linear-gradient(135deg, #3a2015, #4a2a18);
+            border-color: #5a3a22;
+        }
+
+        body.dark .anniversary-banner p {
+            color: #e8a878;
+        }
+
+        body.dark .timeline-bar-line {
+            background: linear-gradient(90deg, #5a4030, #7a5038, #8a5a3f);
+        }
+
+        body.dark .timeline-dot {
+            background: #2a1f17;
+            border-color: #b45f3b;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        body.dark .timeline-dot::after {
+            color: #c08060;
+        }
+
+        body.dark .timeline-dot:hover,
+        body.dark .timeline-dot.active {
+            background: #b45f3b;
+            border-color: #2a1f17;
+            box-shadow: 0 0 0 4px rgba(180,95,59,0.2), 0 4px 14px rgba(0,0,0,0.2);
+        }
+
+        body.dark .timeline-dot.graduation-dot {
+            border-color: #d4894a;
+            background: #2a2018;
+        }
+
+        body.dark .timeline-dot.graduation-dot:hover,
+        body.dark .timeline-dot.graduation-dot.active {
+            background: #d4894a;
+            border-color: #2a2018;
+            box-shadow: 0 0 0 4px rgba(212,137,74,0.2), 0 4px 14px rgba(0,0,0,0.2);
+        }
+
+        body.dark .meeting-card {
+            background: #2a221b;
+            box-shadow: 0 12px 28px -8px rgba(0,0,0,0.25);
+        }
+
+        body.dark .meeting-card:hover {
+            background: #302820;
+            box-shadow: 0 20px 32px -12px rgba(0,0,0,0.3);
+        }
+
+        body.dark .meeting-card.today-anniversary {
+            border-color: #8a4a30;
+            background: linear-gradient(135deg, #2a221b, #2f2018);
+            box-shadow: 0 12px 28px -8px rgba(251,133,84,0.15);
+        }
+
+        body.dark .order-badge {
+            background: #3a2d22;
+            color: #c08860;
+            box-shadow: inset 0 0 0 1px rgba(60,40,25,0.8), 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        body.dark .full-date {
+            color: #e8d5c0;
+        }
+
+        body.dark .weekday {
+            color: #b8957a;
+        }
+
+        body.dark .tag {
+            background: #3a2d25;
+            color: #c0a890;
+        }
+
+        body.dark .city-tag {
+            background: #4a3828;
+            color: #c89870;
+        }
+
+        body.dark .interval-detail {
+            border-color: #4a3828;
+        }
+
+        body.dark .gap-badge {
+            background: #3a2d22;
+            color: #d4895c;
+        }
+
+        body.dark .gap-first {
+            background: #4a3a2a;
+            color: #b8957a;
+        }
+
+        body.dark .remark-area {
+            background: #2a2218;
+            color: #b8957a;
+        }
+
+        body.dark .celebration-emoji {
+            background: #3a2518;
+        }
+
+        body.dark .anniversary-badge {
+            background: #3a2015;
+            border-color: #6a3a22;
+            color: #e89860;
+        }
+
+        @keyframes pulseBadgeDark {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(232,152,96,0.3); }
+            50% { box-shadow: 0 0 0 6px rgba(232,152,96,0); }
+        }
+
+        body.dark .anniversary-badge {
+            animation: pulseBadgeDark 2s ease-in-out infinite;
+        }
+
+        body.dark .future-note {
+            background: #2a221b;
+            border-color: #4a3828;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+        }
+
+        body.dark .future-note p {
+            color: #d4895c;
+        }
+
+        body.dark footer {
+            color: #806858;
+            border-color: #4a3828;
+        }
+
+        body.dark .theme-toggle {
+            background: rgba(35,28,20,0.9);
+            border-color: #5a4030;
+            color: #e0cfbd;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        body.dark .toast-msg {
+            background: rgba(40,30,20,0.95);
+            color: #f0dcc8;
+        }
+
+        body.dark .lightbox-content {
+            background: #2a221b;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        body.dark .lightbox-date {
+            color: #e8d5c0;
+        }
+
+        body.dark .lightbox-weekday {
+            color: #b8957a;
+        }
+
+        body.dark .lightbox-weather {
+            color: #d4895c;
+            background: #30251a;
+        }
+
+        body.dark .lightbox-counter {
+            color: #a08068;
+        }
+
+        body.dark .lightbox-remark {
+            color: #b8957a;
+        }
+
+        body.dark .lightbox-locations .tag {
+            background: #3a2d25;
+            color: #c0a890;
+        }
+
+        .edit-toggle {
+            position: fixed;
+            bottom: 136px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255,250,245,0.9);
+            border: 1px solid #dac5b4;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.35s;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .edit-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.14);
+        }
+
+        .edit-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: overlayIn 0.25s ease-out;
+        }
+
+        .edit-overlay.show { display: flex; }
+
+        .edit-panel {
+            background: #fffefc;
+            border-radius: 2rem;
+            max-width: 620px;
+            width: 92%;
+            max-height: 88vh;
+            padding: 2rem 1.8rem;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.35);
+            animation: slideIn 0.35s cubic-bezier(0.2, 0, 0, 1);
+            overflow-y: auto;
+        }
+
+        .edit-panel h3 {
+            font-size: 1.1rem;
+            color: #b45f3b;
+            margin-bottom: 1.4rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .edit-entries {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            max-height: 50vh;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            padding-right: 0.3rem;
+        }
+
+        .edit-entry-card {
+            background: #fefbf7;
+            border: 1px solid #e8d9cf;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            animation: fadeSlide 0.25s ease-out;
+        }
+
+        .edit-entry-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.7rem;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .edit-entry-card.collapsed .edit-entry-header { margin-bottom: 0; }
+
+        .edit-entry-body { transition: opacity 0.2s; }
+
+        .edit-entry-card.collapsed .edit-entry-body { display: none; }
+
+        .edit-entry-toggle {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: #b0806a;
+            transition: transform 0.2s;
+        }
+
+        .edit-entry-card:not(.collapsed) .edit-entry-toggle { transform: rotate(180deg); }
+
+        .edit-entry-summary {
+            flex: 1;
+            font-size: 0.75rem;
+            color: #8a6040;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding: 0 0.5rem;
+        }
+
+        .edit-entry-card.collapsed .edit-entry-summary { display: inline; }
+        .edit-entry-card:not(.collapsed) .edit-entry-summary { display: none; }
+
+        .edit-entry-index {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #b45f3b;
+            background: #f2e5db;
+            border-radius: 20px;
+            padding: 0.15rem 0.7rem;
+        }
+
+        .edit-entry-delete {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid #e0cdb8;
+            background: #fff;
+            color: #b0806a;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .edit-entry-delete:hover {
+            background: #fce8e0;
+            border-color: #d4896a;
+            color: #c44b3b;
+        }
+
+        .edit-entry-row {
+            display: flex;
+            gap: 0.6rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .edit-entry-row:last-child { margin-bottom: 0; }
+
+        .edit-field { flex: 1; min-width: 0; }
+        .edit-field-wide { flex: 1 0 100%; }
+
+        .edit-field label {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #7a5a48;
+            margin-bottom: 0.2rem;
+        }
+
+        .edit-field input {
+            width: 100%;
+            padding: 0.45rem 0.65rem;
+            border: 1px solid #e0cdb8;
+            border-radius: 0.7rem;
+            font-size: 0.8rem;
+            color: #3a2a1a;
+            background: #fffefc;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .edit-field input:focus {
+            outline: none;
+            border-color: #b45f3b;
+            box-shadow: 0 0 0 3px rgba(180,95,59,0.1);
+        }
+
+        .edit-btn-add {
+            display: block;
+            width: 100%;
+            padding: 0.6rem;
+            border: 1.5px dashed #dac5b4;
+            border-radius: 1rem;
+            background: transparent;
+            color: #b45f3b;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            margin-bottom: 0.8rem;
+            font-family: inherit;
+        }
+
+        .edit-btn-add:hover {
+            background: #fdf0e5;
+            border-color: #b45f3b;
+        }
+
+        body.dark .edit-entry-card {
+            background: #1e1813;
+            border-color: #4a3828;
+        }
+
+        body.dark .edit-entry-index { color: #d4895c; background: #3a2d22; }
+
+        body.dark .edit-entry-summary { color: #a08068; }
+        body.dark .edit-entry-toggle { color: #a08068; }
+
+        body.dark .edit-entry-delete {
+            background: #2a221b;
+            border-color: #4a3828;
+            color: #a08068;
+        }
+
+        body.dark .edit-entry-delete:hover {
+            background: #3a2015;
+            border-color: #8a4a30;
+            color: #e07a5a;
+        }
+
+        body.dark .edit-field label { color: #a08068; }
+
+        body.dark .edit-field input {
+            background: #2a221b;
+            border-color: #4a3828;
+            color: #d0c0b0;
+        }
+
+        body.dark .edit-field input:focus {
+            border-color: #b45f3b;
+            box-shadow: 0 0 0 3px rgba(180,95,59,0.15);
+        }
+
+        body.dark .edit-btn-add { border-color: #5a4030; color: #d4895c; }
+        body.dark .edit-btn-add:hover { background: #30251a; border-color: #b45f3b; }
+
+        body.dark .edit-panel {
+            background: #2a221b;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        body.dark .edit-panel h3 { color: #d4895c; }
+
+        body.dark .edit-btn-export { background: #3a2d25; color: #c0a890; }
+        body.dark .edit-btn-export:hover { background: #4a3828; }
+        body.dark .edit-btn-import { background: #4a3828; color: #c0a890; }
+        body.dark .edit-btn-import:hover { background: #5a4030; }
+
+        body.dark .edit-btn-reset {
+            color: #a08068;
+            border-color: #4a3828;
+        }
+
+        body.dark .edit-btn-reset:hover {
+            background: #30251a;
+            color: #c08060;
+        }
+
+        body.dark .edit-toggle {
+            background: rgba(35,28,20,0.9);
+            border-color: #5a4030;
+            color: #e0cfbd;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .music-toggle {
+            position: fixed;
+            bottom: 28px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255,250,245,0.9);
+            border: 1px solid #dac5b4;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.35s;
+            line-height: 1;
+            padding: 0;
+        }
+
+        .music-toggle:hover { transform: scale(1.1); box-shadow: 0 6px 18px rgba(0,0,0,0.14); }
+
+        .music-toggle.playing {
+            background: #b45f3b;
+            border-color: #b45f3b;
+            color: #fff;
+            animation: musicPulse 2s ease-in-out infinite;
+        }
+
+        .music-toggle.playing .music-icon {
+            display: inline-block;
+            animation: noteSpin 3s linear infinite;
+        }
+
+        @keyframes noteSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes musicPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(180,95,59,0.4); }
+            50% { box-shadow: 0 0 0 12px rgba(180,95,59,0); }
+        }
+
+        body.dark .music-toggle {
+            background: rgba(35,28,20,0.9);
+            border-color: #5a4030;
+            color: #e0cfbd;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        body.dark .music-toggle.playing {
+            background: #b45f3b;
+            border-color: #b45f3b;
+            color: #fff;
+        }
+
+        .map-section {
+            margin: 2.5rem 0;
+        }
+
+        .map-section-title {
+            text-align: center;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #b45f3b;
+            margin-bottom: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        #meetingMap {
+            width: 100%;
+            height: 320px;
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            border: 1px solid rgba(255,245,235,0.6);
+        }
+
+        body.dark #meetingMap {
+            border-color: #4a3828;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .leaflet-container {
+            border-radius: 2rem;
+            font-family: inherit;
+        }
+
+        .leaflet-popup-content-wrapper {
+            border-radius: 1rem !important;
+            font-family: inherit;
+        }
+
+        .leaflet-popup-content {
+            margin: 0.6rem 0.8rem;
+            font-size: 0.8rem;
+            color: #3a2a1a;
+            line-height: 1.5;
+        }
+
+        .leaflet-popup-content .popup-title {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #b45f3b;
+        }
+
+        body.dark .leaflet-popup-content-wrapper {
+            background: #2a221b;
+            color: #e0cfbd;
+        }
+
+        body.dark .leaflet-popup-content {
+            color: #d0c0b0;
+        }
+
+        body.dark .leaflet-popup-content .popup-title {
+            color: #d4895c;
+        }
+
+        body.dark .leaflet-popup-tip {
+            background: #2a221b;
+        }
+
+        @media (max-width: 640px) {
+            #meetingMap {
+                height: 240px;
+                border-radius: 1.5rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" aria-label="切换主题" title="切换暗色/亮色模式">🌙</button>
+<button class="edit-toggle" id="editToggle" aria-label="编辑数据" title="编辑/导入/导出数据">📝</button>
+<div class="container">
+    <div class="hero">
+        <h1>
+            <span class="emoji-keep">📸</span>
+            <span class="title-text">茂菁 · 和你的每一次相逢</span>
+        </h1>
+        <div class="sub">每一次快门，都是我们重逢的证言 ✨</div>
+    </div>
+
+    <div class="stats" id="statsContainer"></div>
+
+    <div class="anniversary-banner" id="anniversaryBanner">
+        <p id="anniversaryText"></p>
+    </div>
+
+    <div class="timeline-bar-container" id="timelineBarContainer"></div>
+
+    <div class="timeline" id="timelineList"></div>
+
+    <div class="future-note">
+        <p>
+            <span>🌟✨🎓</span>
+            <span>未来还有更多相遇 · 我们的故事永不落幕</span>
+            <span>📷💫❤️</span>
+        </p>
+        <div style="font-size: 0.8rem; margin-top: 8px; color: #b57852;">一起期待下一场光与影的约定，未完待续 ✨</div>
+    </div>
+
+    <div class="map-section">
+        <div class="map-section-title">🗺️ 足迹地图</div>
+        <div id="meetingMap"></div>
+    </div>
+
+    <footer>每一段时光都值得珍藏 · 轻触卡片，重温光影</footer>
+</div>
+
+<div id="lightbox" class="lightbox-overlay">
+    <button class="lightbox-close" id="lightboxClose" aria-label="关闭">&times;</button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="上一个">&#8249;</button>
+    <div class="lightbox-content" id="lightboxContent"></div>
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="下一个">&#8250;</button>
+</div>
+
+<div id="editModal" class="edit-overlay">
+    <button class="edit-close" id="editClose" aria-label="关闭">&times;</button>
+    <div class="edit-panel">
+        <h3>📝 编辑数据</h3>
+        <button class="edit-btn-add" id="editAddEntry">➕ 添加新相遇</button>
+        <div class="edit-entries" id="editEntriesList"></div>
+        <div class="edit-actions">
+            <button class="edit-btn-save" id="editSave">💾 保存全部</button>
+            <button class="edit-btn-export" id="editExport">📥 导出 JSON</button>
+            <button class="edit-btn-import" id="editImport">📤 导入 JSON</button>
+            <button class="edit-btn-reset" id="editReset">🔄 恢复默认</button>
+        </div>
+        <input type="file" id="editFileInput" accept=".json" style="display:none;">
+    </div>
+</div>
+
+<div id="toastMsg" class="toast-msg"></div>
+<div class="share-poster-wrap" id="sharePosterWrap"></div>
+
+<audio id="bgMusic" preload="auto" loop></audio>
+<button class="music-toggle" id="musicToggle" title="背景音乐 · 点击播放" aria-label="背景音乐"><span class="music-icon">🎵</span></button>
+<script>
+    const STORAGE_KEY = 'maojing-meeting-data';
+
+    const defaultData = {
+        entries: [
+            "20251202 海口-东海岸",
+            "20260606 上海-未定"
+        ],
+        remarks: [
+            "🏝️ 琼州冬风暖，椰岸共潮声",
+            ""
+        ],
+        albumUrls: [
+            "https://maiimg.com/gallery/IGFE",
+            ""
+        ]
+    };
+
+    function loadData() {
+        try {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                const data = JSON.parse(stored);
+                return {
+                    entries: data.entries || defaultData.entries,
+                    remarks: data.remarks || defaultData.remarks,
+                    albumUrls: data.albumUrls || defaultData.albumUrls
+                };
+            }
+        } catch (e) {}
+        return {
+            entries: [...defaultData.entries],
+            remarks: [...defaultData.remarks],
+            albumUrls: [...defaultData.albumUrls]
+        };
+    }
+
+    function saveDataToStorage(entries, remarks, albumUrls) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ entries, remarks, albumUrls }));
+    }
+
+    let currentData = loadData();
+    let rawEntries = currentData.entries;
+    let remarks = currentData.remarks;
+    let albumUrls = currentData.albumUrls;
+
+    while (remarks.length < rawEntries.length) remarks.push("");
+    while (albumUrls.length < rawEntries.length) albumUrls.push("");
+
+    function parseDateFromString(dateStr) {
+        const year = parseInt(dateStr.substring(0, 4), 10);
+        const month = parseInt(dateStr.substring(4, 6), 10) - 1;
+        const day = parseInt(dateStr.substring(6, 8), 10);
+        return new Date(year, month, day);
+    }
+
+    function formatDate(dateObj) {
+        const year = dateObj.getFullYear();
+        const month = dateObj.getMonth() + 1;
+        const day = dateObj.getDate();
+        return `${year}年${month}月${day}日`;
+    }
+
+    function getWeekday(dateObj) {
+        const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        return weekdays[dateObj.getDay()];
+    }
+
+    function daysBetween(dateA, dateB) {
+        const diffTime = Math.abs(dateB - dateA);
+        return Math.round(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    function extractLocations(descPart) {
+        const dashIdx = descPart.indexOf('-');
+        let city = '上海';
+        let locationsPart = descPart;
+        if (dashIdx !== -1) {
+            city = descPart.substring(0, dashIdx).trim();
+            locationsPart = descPart.substring(dashIdx + 1);
+        }
+        const splitRegex = /[、，,]+/;
+        let locs = locationsPart.split(splitRegex).map(l => l.trim()).filter(l => l);
+        if (locs.length === 0) locs = [locationsPart.trim() || city];
+        return { city: city || '上海', locations: locs };
+    }
+
+    function buildMeetingsData(entries, urlArr, remarkArr) {
+        const meetings = [];
+        for (let i = 0; i < entries.length; i++) {
+            const raw = entries[i];
+            const spaceIndex = raw.indexOf(' ');
+            if (spaceIndex === -1) continue;
+            const dateStr = raw.substring(0, spaceIndex);
+            const rest = raw.substring(spaceIndex + 1);
+            const dateObj = parseDateFromString(dateStr);
+            const extracted = extractLocations(rest);
+            meetings.push({
+                id: i,
+                rawDate: dateStr,
+                date: dateObj,
+                displayDate: formatDate(dateObj),
+                weekday: getWeekday(dateObj),
+                locations: extracted.locations,
+                city: extracted.city,
+                isGraduation: dateStr === "20260517" || extracted.locations.some(l => l.includes("交通")),
+                remark: remarkArr[i] || "",
+                albumUrl: urlArr[i] || ""
+            });
+        }
+        meetings.sort((a,b) => a.date - b.date);
+        return meetings;
+    }
+
+    function computeIntervals(meetings) {
+        const intervals = [];
+        for (let i = 0; i < meetings.length; i++) {
+            if (i === 0) intervals.push(null);
+            else intervals.push(daysBetween(meetings[i-1].date, meetings[i].date));
+        }
+        return intervals;
+    }
+
+    function renderStats(meetings, intervals) {
+        const total = meetings.length;
+        const firstDate = meetings[0].date;
+        const lastDate = meetings[meetings.length-1].date;
+        const totalDays = daysBetween(firstDate, lastDate);
+        let avgGap = 0;
+        if (total > 1) {
+            const valid = intervals.filter(v => v !== null);
+            if (valid.length) avgGap = (valid.reduce((a,b) => a+b, 0) / valid.length).toFixed(1);
+        }
+
+        const today = new Date(); today.setHours(0,0,0,0);
+        const rawDiff = Math.round((lastDate - today) / (1000 * 60 * 60 * 24));
+
+        let gapLabel, gapValue;
+        if (rawDiff === 0) {
+            gapValue = '🎉';
+            gapLabel = '今天刚见过面！';
+        } else if (rawDiff < 0) {
+            gapValue = `${Math.abs(rawDiff)}`;
+            gapLabel = '⌛ 已多久未见/天';
+        } else {
+            gapValue = `${rawDiff}`;
+            gapLabel = '📅 距离下次见面/天';
+        }
+
+        const statsContainer = document.getElementById('statsContainer');
+        statsContainer.innerHTML = `
+            <div class="stat-card"><div class="stat-number">${total}</div><div class="stat-label">📸 相遇次数</div></div>
+            <div class="stat-card"><div class="stat-number">${totalDays}</div><div class="stat-label">🗓️ 跨越天数</div></div>
+            <div class="stat-card"><div class="stat-number">${avgGap}</div><div class="stat-label">⏱️ 平均间隔/天</div></div>
+            <div class="stat-card countdown-card"><div class="stat-number countdown-num">${gapValue}</div><div class="stat-label">${gapLabel}</div></div>
+        `;
+    }
+
+    function checkAnniversary(meetings) {
+        const today = new Date();
+        const todayMonth = today.getMonth();
+        const todayDay = today.getDate();
+        const todayYear = today.getFullYear();
+
+        const anniversaries = meetings.filter(m => {
+            if (m.date.getFullYear() === todayYear) return false;
+            return m.date.getMonth() === todayMonth && m.date.getDate() === todayDay;
+        });
+
+        const banner = document.getElementById('anniversaryBanner');
+        const text = document.getElementById('anniversaryText');
+
+        if (anniversaries.length > 0) {
+            const yearsAgo = anniversaries.map(m => `${m.date.getFullYear()}年`).join('、');
+            const displayDates = anniversaries.map(m => `${m.date.getFullYear()}年${m.date.getMonth()+1}月${m.date.getDate()}日`).join(' 和 ');
+            text.innerHTML = `💝 今天是 ${displayDates} 相遇的周年纪念日！珍惜每一份回忆~`;
+            banner.classList.add('show');
+        } else {
+            banner.classList.remove('show');
+        }
+
+        return anniversaries;
+    }
+
+    function showToast(msg, duration = 2000) {
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = msg;
+        toast.style.opacity = '1';
+        setTimeout(() => {
+            toast.style.opacity = '0';
+        }, duration);
+    }
+
+    let lightboxCurrentIndex = 0;
+    let lightboxMeetings = [];
+    let weatherDataMap = {};
+
+    function openLightbox(index) {
+        lightboxCurrentIndex = index;
+        document.body.classList.add('lightbox-open');
+        document.getElementById('lightbox').classList.add('show');
+        updateLightboxContent();
+    }
+
+    function closeLightbox() {
+        document.body.classList.remove('lightbox-open');
+        document.getElementById('lightbox').classList.remove('show');
+    }
+
+    function navigateLightbox(direction) {
+        const newIndex = lightboxCurrentIndex + direction;
+        if (newIndex < 0 || newIndex >= lightboxMeetings.length) return;
+        lightboxCurrentIndex = newIndex;
+        updateLightboxContent();
+    }
+
+    function updateLightboxContent() {
+        const meeting = lightboxMeetings[lightboxCurrentIndex];
+        const total = lightboxMeetings.length;
+        const order = lightboxCurrentIndex + 1;
+
+        const locationTags = meeting.locations.map(loc => {
+            let displayLoc = loc;
+            if (meeting.isGraduation && loc.includes("交通")) displayLoc += ' 🎓';
+            return `<span class="tag">🗺️ ${displayLoc}</span>`;
+        }).join('');
+
+        const remarkText = meeting.remark || '✨ 可填写专属回忆 ✨';
+
+        const formatYMD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        const dateKey = formatYMD(meeting.date);
+        const wData = weatherDataMap[dateKey];
+        const season = getSeasonInfo(meeting.date);
+        let weatherHtml = '';
+        if (wData) {
+            const wInfo = mapWeatherCode(wData.code);
+            const wxText = wInfo ? wInfo.text : '';
+            weatherHtml = `<div class="lightbox-weather">${wInfo ? wInfo.emoji : ''} ${wxText} ${wData.temp}°C</div>`;
+        } else {
+            weatherHtml = `<div class="lightbox-weather">${season.emoji} ${season.text}季</div>`;
+        }
+
+        let albumBtnHtml;
+        if (meeting.albumUrl && meeting.albumUrl.trim() !== "") {
+            albumBtnHtml = `<a href="${meeting.albumUrl}" target="_blank" rel="noopener" class="lightbox-album-btn">📷 查看相册</a>`;
+        } else {
+            albumBtnHtml = `<span class="lightbox-album-btn pending">📸 相册待补充</span>`;
+        }
+
+        const content = document.getElementById('lightboxContent');
+        content.style.animation = 'none';
+        content.offsetHeight;
+        content.style.animation = 'slideIn 0.35s cubic-bezier(0.2, 0, 0, 1)';
+
+        content.innerHTML = `
+            <div class="lightbox-counter">第 ${order} 次相遇 / 共 ${total} 次</div>
+            <div class="lightbox-date">${meeting.displayDate}</div>
+            <div class="lightbox-weekday">${meeting.weekday} · 📍 ${meeting.city}</div>
+            ${weatherHtml}
+            <div class="lightbox-locations">${locationTags}</div>
+            <div class="lightbox-remark">💬 ${remarkText}</div>
+            ${albumBtnHtml}
+            <button class="lightbox-share-btn" id="lightboxShareBtn">📤 生成纪念卡</button>
+        `;
+
+        const prevBtn = document.getElementById('lightboxPrev');
+        const nextBtn = document.getElementById('lightboxNext');
+        prevBtn.style.visibility = lightboxCurrentIndex === 0 ? 'hidden' : 'visible';
+        nextBtn.style.visibility = lightboxCurrentIndex === total - 1 ? 'hidden' : 'visible';
+
+        const shareBtn = document.getElementById('lightboxShareBtn');
+        if (shareBtn) shareBtn.addEventListener('click', () => generateShareImage(meeting));
+    }
+
+    async function generateShareImage(meeting) {
+        showToast('🎨 正在生成纪念卡...', 2000);
+        const season = getSeasonInfo(meeting.date);
+        const formatYMD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        const wData = weatherDataMap[formatYMD(meeting.date)];
+        let weatherLine = `${season.emoji} ${season.text}季`;
+        if (wData) {
+            const wInfo = mapWeatherCode(wData.code);
+            weatherLine = `${wInfo ? wInfo.emoji : ''} ${wInfo ? wInfo.text : ''} ${wData.temp}°C`;
+        }
+
+        const locationText = meeting.locations.join(' · ');
+        const gradIcon = meeting.isGraduation ? ' 🎓✨' : '';
+        const remarkText = meeting.remark || '每一次相遇都是光';
+        const posterIcon = meeting.isGraduation ? '🎓' : '📸';
+
+        const wrap = document.getElementById('sharePosterWrap');
+        wrap.innerHTML = `
+            <div class="share-poster">
+                <div class="share-poster-icon">${posterIcon}</div>
+                <div class="share-poster-title">茂菁 · 纪念${gradIcon}</div>
+                <div class="share-poster-number">第 ${lightboxCurrentIndex + 1} 次相遇</div>
+                <div class="share-poster-date">${meeting.displayDate}</div>
+                <div class="share-poster-meta">${meeting.weekday} · ${meeting.city}</div>
+                <div class="share-poster-weather">${weatherLine}</div>
+                <div class="share-poster-location">📍 ${locationText}</div>
+                <div class="share-poster-remark">"${remarkText}"</div>
+                <div class="share-poster-footer">📷 茂菁 · 和你的每一次相逢</div>
+            </div>
+        `;
+
+        await new Promise(r => setTimeout(r, 100));
+        try {
+            const posterEl = wrap.querySelector('.share-poster');
+            const canvas = await html2canvas(posterEl, { scale: 2, backgroundColor: null, useCORS: true });
+            canvas.toBlob(blob => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `茂菁_纪念_${meeting.rawDate}.png`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('✅ 纪念卡已下载', 2000);
+            }, 'image/png');
+        } catch (e) {
+            showToast('⚠️ 生成失败，请重试', 2000);
+        }
+        wrap.innerHTML = '';
+    }
+
+    function renderTimelineBar(meetings) {
+        const container = document.getElementById('timelineBarContainer');
+        if (meetings.length < 2) { container.innerHTML = ''; return; }
+
+        const firstDate = meetings[0].date;
+        const lastDate = meetings[meetings.length - 1].date;
+        const totalSpan = daysBetween(firstDate, lastDate);
+        if (totalSpan === 0) { container.innerHTML = ''; return; }
+
+        let dotsHtml = '';
+        meetings.forEach((m, idx) => {
+            const daysFromStart = daysBetween(firstDate, m.date);
+            const percent = (daysFromStart / totalSpan) * 100;
+            const gradClass = m.isGraduation ? ' graduation-dot' : '';
+            dotsHtml += `
+                <div class="timeline-dot${gradClass}" style="left:${percent}%;" data-order="#${idx+1}" data-index="${idx}" title="${m.displayDate}"></div>
+                <div class="timeline-label" style="left:${percent}%;">${m.displayDate}</div>
+            `;
+        });
+
+        container.innerHTML = `
+            <div class="timeline-bar-wrapper">
+                <div class="timeline-bar-line"></div>
+                ${dotsHtml}
+            </div>
+        `;
+
+        container.querySelectorAll('.timeline-dot').forEach(dot => {
+            dot.addEventListener('click', function() {
+                const idx = parseInt(this.getAttribute('data-index'));
+                const cards = document.querySelectorAll('.meeting-card');
+                if (cards[idx]) {
+                    cards[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    container.querySelectorAll('.timeline-dot').forEach(d => d.classList.remove('active'));
+                    this.classList.add('active');
+                    setTimeout(() => this.classList.remove('active'), 1500);
+                }
+            });
+        });
+    }
+
+    function getSeasonInfo(dateObj) {
+        const month = dateObj.getMonth() + 1;
+        if (month >= 3 && month <= 5) return { emoji: '🌸', text: '春', cls: 'season-spring' };
+        if (month >= 6 && month <= 8) return { emoji: '☀️', text: '夏', cls: 'season-summer' };
+        if (month >= 9 && month <= 11) return { emoji: '🍂', text: '秋', cls: 'season-autumn' };
+        return { emoji: '❄️', text: '冬', cls: 'season-winter' };
+    }
+
+    function mapWeatherCode(code) {
+        const map = {
+            0:  { emoji: '☀️', text: '晴' },
+            1:  { emoji: '🌤️', text: '少云' },
+            2:  { emoji: '⛅', text: '多云' },
+            3:  { emoji: '☁️', text: '阴' },
+            45: { emoji: '🌫️', text: '雾' },
+            48: { emoji: '🌫️', text: '雾凇' },
+            51: { emoji: '🌦️', text: '毛毛雨' },
+            53: { emoji: '🌦️', text: '毛毛雨' },
+            55: { emoji: '🌦️', text: '毛毛雨' },
+            61: { emoji: '🌧️', text: '小雨' },
+            63: { emoji: '🌧️', text: '中雨' },
+            65: { emoji: '🌧️', text: '大雨' },
+            71: { emoji: '❄️', text: '小雪' },
+            73: { emoji: '❄️', text: '中雪' },
+            75: { emoji: '❄️', text: '大雪' },
+            80: { emoji: '🌦️', text: '阵雨' },
+            81: { emoji: '🌦️', text: '阵雨' },
+            82: { emoji: '🌧️', text: '大阵雨' },
+            85: { emoji: '🌨️', text: '阵雪' },
+            86: { emoji: '🌨️', text: '阵雪' },
+            95: { emoji: '⛈️', text: '雷暴' },
+            96: { emoji: '⛈️', text: '雷暴冰雹' },
+            99: { emoji: '⛈️', text: '强雷暴' }
+        };
+        return map[code] || null;
+    }
+
+    async function fetchWeatherData(meetings) {
+        if (meetings.length === 0) return;
+        const firstDate = meetings[0].date;
+        const lastDate = meetings[meetings.length - 1].date;
+        const formatYMD = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+        try {
+            const url = `https://archive-api.open-meteo.com/v1/archive?latitude=31.23&longitude=121.47&start_date=${formatYMD(firstDate)}&end_date=${formatYMD(lastDate)}&daily=weather_code,temperature_2m_max,precipitation_sum&timezone=Asia/Shanghai`;
+            const resp = await fetch(url);
+            if (!resp.ok) return;
+            const data = await resp.json();
+            if (!data.daily || !data.daily.time) return;
+
+            const weatherByDate = {};
+            data.daily.time.forEach((t, i) => {
+                weatherByDate[t] = {
+                    code: data.daily.weather_code[i],
+                    temp: Math.round(data.daily.temperature_2m_max[i]),
+                    rain: data.daily.precipitation_sum[i]
+                };
+            });
+
+            weatherDataMap = weatherByDate;
+
+            meetings.forEach(meeting => {
+                const dateKey = formatYMD(meeting.date);
+                const w = weatherByDate[dateKey];
+                const seasonEl = document.getElementById('season-' + meeting.id);
+                if (!seasonEl) return;
+                if (!w) {
+                    seasonEl.textContent = meeting.seasonText;
+                    return;
+                }
+                const wInfo = mapWeatherCode(w.code);
+                if (wInfo) {
+                    seasonEl.textContent = `${meeting.seasonEmoji} ${wInfo.text} ${w.temp}°C`;
+                    seasonEl.title = `${wInfo.text} · ${w.temp}°C`;
+                } else {
+                    seasonEl.textContent = `${meeting.seasonEmoji} ${w.temp}°C`;
+                }
+            });
+        } catch (e) {
+        }
+    }
+
+    function renderTimeline(meetings, intervals, anniversaries) {
+        const container = document.getElementById('timelineList');
+        container.innerHTML = '';
+
+        const anniversaryIds = new Set(anniversaries.map(a => a.id));
+
+        meetings.forEach((meeting, idx) => {
+            const order = idx + 1;
+            const interval = intervals[idx];
+            let gapHtml = '';
+            if (interval === null) gapHtml = `<div class="gap-badge gap-first">✨ 初次相遇</div>`;
+            else gapHtml = `<div class="gap-badge">📅 相隔 ${interval} 天</div>`;
+
+            const season = getSeasonInfo(meeting.date);
+            meeting.seasonEmoji = season.emoji;
+            meeting.seasonText = season.emoji + ' ' + season.text;
+            const seasonBadge = `<span class="season-tag ${season.cls}" id="season-${meeting.id}">${meeting.seasonText}</span>`;
+
+            let locationTags = `<div class="tag city-tag">📍 ${meeting.city}</div>`;
+            meeting.locations.forEach(loc => {
+                let displayLoc = loc;
+                if (meeting.isGraduation && loc.includes("交通")) {
+                    displayLoc = loc + ' 🎓✨';
+                }
+                locationTags += `<div class="tag">🗺️ ${displayLoc}</div>`;
+            });
+
+            let gradBadge = '';
+            if (meeting.isGraduation) {
+                gradBadge = `<div class="celebration-emoji">🎓✨ 毕业快乐 ✨🎓</div>`;
+            }
+
+            let anniversaryBadge = '';
+            if (anniversaryIds.has(meeting.id)) {
+                anniversaryBadge = `<span class="anniversary-badge">💝 周年纪念</span>`;
+            }
+
+            const remarkText = meeting.remark ? meeting.remark : '✨ 可填写专属回忆 ✨';
+
+            const card = document.createElement('div');
+            card.className = 'meeting-card';
+            if (anniversaryIds.has(meeting.id)) {
+                card.classList.add('today-anniversary');
+            }
+            card.id = 'meeting-' + idx;
+
+            card.addEventListener('click', () => {
+                openLightbox(idx);
+            });
+
+            card.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-order">
+                        <div class="order-badge">#${order}</div>
+                    </div>
+                    <div class="card-content">
+                        <div class="date-row">
+                            <span class="full-date">${meeting.displayDate}</span>
+                            <span class="weekday">${meeting.weekday}</span>
+                            ${seasonBadge}
+                            ${anniversaryBadge}
+                        </div>
+                        <div class="location-tags">
+                            ${locationTags}
+                        </div>
+                        <div class="interval-detail">
+                            <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center;">
+                                ${gapHtml}
+                                ${gradBadge}
+                            </div>
+                            <div class="remark-area">💬 ${remarkText}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    const cityCoords = {
+        "上海": [31.2304, 121.4737],
+        "海口": [20.0440, 110.3493],
+        "北京": [39.9042, 116.4074],
+        "广州": [23.1291, 113.2644],
+        "深圳": [22.5431, 114.0579],
+        "杭州": [30.2741, 120.1551],
+        "成都": [30.5728, 104.0668],
+        "南京": [32.0603, 118.7969],
+        "武汉": [30.5928, 114.3055],
+        "西安": [34.3416, 108.9398],
+        "重庆": [29.4316, 106.9123],
+        "厦门": [24.4798, 118.0894]
+    };
+
+    let mapInitialized = false;
+    let meetingMap = null;
+    let mapTileLayer = null;
+
+    function getMapTileUrl() {
+        const isDark = document.body.classList.contains('dark');
+        return isDark
+            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+            : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    }
+
+    function renderMap(meetings) {
+        const container = document.getElementById('meetingMap');
+        if (!container) return;
+
+        const hasCoords = meetings.some(m => cityCoords[m.city]);
+        if (!hasCoords) {
+            container.style.display = 'none';
+            container.parentElement.style.display = 'none';
+            return;
+        }
+        container.style.display = '';
+        container.parentElement.style.display = '';
+
+        if (!mapInitialized) {
+            meetingMap = L.map('meetingMap', {
+                zoomControl: false,
+                attributionControl: false
+            });
+            mapTileLayer = L.tileLayer(getMapTileUrl(), { maxZoom: 18 }).addTo(meetingMap);
+            L.control.zoom({ position: 'bottomright' }).addTo(meetingMap);
+            mapInitialized = true;
+        }
+
+        meetingMap.eachLayer(layer => {
+            if (layer instanceof L.CircleMarker || layer instanceof L.Marker) {
+                meetingMap.removeLayer(layer);
+            }
+        });
+
+        const bounds = [];
+        meetings.forEach((m, idx) => {
+            const coord = cityCoords[m.city];
+            if (!coord) return;
+            bounds.push(coord);
+
+            const marker = L.circleMarker(coord, {
+                radius: 14,
+                fillColor: '#b45f3b',
+                color: '#fff',
+                weight: 2.5,
+                opacity: 0.9,
+                fillOpacity: 0.7
+            }).addTo(meetingMap);
+
+            marker.bindPopup(`
+                <div class="popup-title">#${idx + 1} ${m.displayDate}</div>
+                <div>📍 ${m.city} · ${m.locations.join('、')}</div>
+                ${m.remark ? `<div style="margin-top:4px;font-style:italic;color:#b18262;">💬 ${m.remark}</div>` : ''}
+            `);
+
+            marker.on('mouseover', function () {
+                this.setStyle({ radius: 18, fillOpacity: 0.9 });
+            });
+            marker.on('mouseout', function () {
+                this.setStyle({ radius: 14, fillOpacity: 0.7 });
+            });
+            marker.on('click', function () {
+                openLightbox(idx);
+            });
+        });
+
+        if (bounds.length > 0) {
+            meetingMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 10 });
+        }
+    }
+
+    function renderAll() {
+        const meetings = buildMeetingsData(rawEntries, albumUrls, remarks);
+        const intervals = computeIntervals(meetings);
+        lightboxMeetings = meetings;
+        renderStats(meetings, intervals);
+        const anniversaries = checkAnniversary(meetings);
+        renderTimeline(meetings, intervals, anniversaries);
+        renderTimelineBar(meetings);
+        fetchWeatherData(meetings);
+        renderMap(meetings);
+    }
+
+    function openEditor() {
+        const container = document.getElementById('editEntriesList');
+        container.innerHTML = '';
+        for (let i = 0; i < rawEntries.length; i++) {
+            const entry = rawEntries[i];
+            const spaceIdx = entry.indexOf(' ');
+            const dateStr = spaceIdx !== -1 ? entry.substring(0, spaceIdx) : '';
+            const rest = spaceIdx !== -1 ? entry.substring(spaceIdx + 1) : entry;
+            const extracted = extractLocations(rest);
+            const city = extracted.city;
+            const locs = extracted.locations.join('，');
+            const remark = i < remarks.length ? remarks[i] : '';
+            const albumUrl = i < albumUrls.length ? albumUrls[i] : '';
+            container.appendChild(createEntryCard(i, dateStr, city, locs, remark, albumUrl, true));
+        }
+        document.getElementById('editModal').classList.add('show');
+    }
+
+    function createEntryCard(index, dateStr, city, locs, remark, albumUrl, collapsed) {
+        const card = document.createElement('div');
+        card.className = 'edit-entry-card' + (collapsed ? ' collapsed' : '');
+        const summaryText = dateStr ? `${dateStr} · ${city} · ${locs || city}` : '新相遇（待填写）';
+        card.innerHTML = `
+            <div class="edit-entry-header">
+                <span class="edit-entry-index">#${index + 1}</span>
+                <span class="edit-entry-summary">${summaryText}</span>
+                <span class="edit-entry-toggle">▼</span>
+                <button class="edit-entry-delete" title="删除此行">&times;</button>
+            </div>
+            <div class="edit-entry-body">
+            <div class="edit-entry-row">
+                <div class="edit-field"><label>日期 YYYYMMDD</label><input type="text" value="${dateStr}" data-field="date" placeholder="20211226"></div>
+                <div class="edit-field"><label>城市</label><input type="text" value="${city}" data-field="city" placeholder="上海"></div>
+            </div>
+            <div class="edit-entry-row">
+                <div class="edit-field edit-field-wide"><label>地点（多个用逗号分隔）</label><input type="text" value="${locs}" data-field="locs" placeholder="上生新所、中山公园"></div>
+            </div>
+            <div class="edit-entry-row">
+                <div class="edit-field edit-field-wide"><label>个性留言</label><input type="text" value="${remark}" data-field="remark" placeholder="✨ ..."></div>
+            </div>
+            <div class="edit-entry-row">
+                <div class="edit-field edit-field-wide"><label>相册链接（可留空）</label><input type="text" value="${albumUrl}" data-field="url" placeholder="https://..."></div>
+            </div>
+            </div>
+        `;
+        card.querySelector('.edit-entry-header').addEventListener('click', function(e) {
+            if (e.target.closest('.edit-entry-delete')) return;
+            card.classList.toggle('collapsed');
+        });
+        card.querySelector('.edit-entry-delete').addEventListener('click', () => {
+            card.remove();
+            reindexEditorCards();
+        });
+        return card;
+    }
+
+    function reindexEditorCards() {
+        const cards = document.querySelectorAll('#editEntriesList .edit-entry-card');
+        cards.forEach((card, i) => card.querySelector('.edit-entry-index').textContent = '#' + (i + 1));
+    }
+
+    function addEmptyEntry() {
+        const container = document.getElementById('editEntriesList');
+        container.appendChild(createEntryCard(container.children.length, '', '上海', '', '', '', false));
+        container.lastChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function closeEditor() {
+        document.getElementById('editModal').classList.remove('show');
+    }
+
+    function applyAndSave() {
+        const cards = document.querySelectorAll('#editEntriesList .edit-entry-card');
+        const newEntries = [], newRemarks = [], newAlbumUrls = [];
+        let valid = true;
+        cards.forEach(card => {
+            const date = card.querySelector('[data-field="date"]').value.trim();
+            const city = card.querySelector('[data-field="city"]').value.trim() || '上海';
+            const locs = card.querySelector('[data-field="locs"]').value.trim();
+            const remark = card.querySelector('[data-field="remark"]').value.trim();
+            const url = card.querySelector('[data-field="url"]').value.trim();
+            if (!date || !/^\d{8}$/.test(date)) { valid = false; return; }
+            const locPart = locs || city;
+            newEntries.push(`${date} ${city}-${locPart}`);
+            newRemarks.push(remark);
+            newAlbumUrls.push(url);
+        });
+        if (!valid || newEntries.length === 0) { showToast('⚠️ 请填写正确的8位日期格式', 2500); return; }
+        saveDataToStorage(newEntries, newRemarks, newAlbumUrls);
+        rawEntries = newEntries; remarks = newRemarks; albumUrls = newAlbumUrls;
+        renderAll();
+        closeEditor();
+        showToast('✅ 数据已保存并生效', 2000);
+    }
+
+    function exportData() {
+        const blob = new Blob([JSON.stringify({ entries: rawEntries, remarks, albumUrls }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = '茂菁相册_备份.json';
+        a.click(); URL.revokeObjectURL(url);
+        showToast('📥 备份文件已下载', 2000);
+    }
+
+    function importData(file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (!data.entries || !Array.isArray(data.entries)) { showToast('⚠️ 文件格式不正确', 2500); return; }
+                let e2 = data.entries, r2 = data.remarks || [], a2 = data.albumUrls || [];
+                while (r2.length < e2.length) r2.push('');
+                while (a2.length < e2.length) a2.push('');
+                saveDataToStorage(e2, r2, a2);
+                rawEntries = e2; remarks = r2; albumUrls = a2;
+                renderAll();
+                const container = document.getElementById('editEntriesList');
+                container.innerHTML = '';
+                for (let i = 0; i < e2.length; i++) {
+                    const entry = e2[i];
+                    const spaceIdx = entry.indexOf(' ');
+                    const dateStr = spaceIdx !== -1 ? entry.substring(0, spaceIdx) : '';
+                    const rest = spaceIdx !== -1 ? entry.substring(spaceIdx + 1) : entry;
+                    const extracted = extractLocations(rest);
+                    const locs = extracted.locations.join('，');
+                    container.appendChild(createEntryCard(i, dateStr, extracted.city, locs, i < r2.length ? r2[i] : '', i < a2.length ? a2[i] : '', true));
+                }
+                showToast('✅ 数据已导入并生效', 2000);
+            } catch (ex) { showToast('⚠️ JSON 解析失败，请检查文件', 2500); }
+        };
+        reader.readAsText(file);
+    }
+
+    function resetData() {
+        if (confirm('确定恢复为默认数据吗？当前修改将丢失。')) { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+    }
+
+    renderAll();
+
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark');
+        themeToggle.textContent = '☀️';
+    }
+    function switchMapTiles() {
+        if (!mapTileLayer) return;
+        mapTileLayer.setUrl(getMapTileUrl());
+    }
+
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        themeToggle.textContent = isDark ? '☀️' : '🌙';
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        switchMapTiles();
+    });
+
+    document.getElementById('editToggle').addEventListener('click', openEditor);
+    document.getElementById('editAddEntry').addEventListener('click', addEmptyEntry);
+    document.getElementById('editClose').addEventListener('click', closeEditor);
+    document.getElementById('editModal').addEventListener('click', function(e) { if (e.target === this) closeEditor(); });
+    document.getElementById('editSave').addEventListener('click', applyAndSave);
+    document.getElementById('editExport').addEventListener('click', exportData);
+    document.getElementById('editImport').addEventListener('click', () => document.getElementById('editFileInput').click());
+    document.getElementById('editFileInput').addEventListener('change', function(e) { if (this.files[0]) importData(this.files[0]); this.value = ''; });
+    document.getElementById('editReset').addEventListener('click', resetData);
+
+    document.addEventListener('keydown', function(e) {
+        const editModal = document.getElementById('editModal');
+        if (editModal.classList.contains('show') && e.key === 'Escape') closeEditor();
+    });
+
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    document.getElementById('lightboxPrev').addEventListener('click', () => navigateLightbox(-1));
+    document.getElementById('lightboxNext').addEventListener('click', () => navigateLightbox(1));
+
+    document.getElementById('lightbox').addEventListener('click', function(e) {
+        if (e.target === this) closeLightbox();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        const lightbox = document.getElementById('lightbox');
+        if (!lightbox.classList.contains('show')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') navigateLightbox(-1);
+        if (e.key === 'ArrowRight') navigateLightbox(1);
+    });
+
+    let touchStartX = 0;
+    document.getElementById('lightbox').addEventListener('touchstart', function(e) {
+        touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+
+    document.getElementById('lightbox').addEventListener('touchend', function(e) {
+        const diff = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(diff) > 60) {
+            navigateLightbox(diff > 0 ? -1 : 1);
+        }
+    });
+
+    const musicBtn = document.getElementById('musicToggle');
+    const bgMusic = document.getElementById('bgMusic');
+
+    const MUSIC_URLS = [
+        'https://raw.githubusercontent.com/Jensen950820/chenjia/main/music/the_mountain-soft-touch-147912.mp3',
+        'https://raw.githubusercontent.com/Jensen950820/chenjia/main/music/the_mountain-soft-romance-252474.mp3',
+        'https://raw.githubusercontent.com/Jensen950820/chenjia/main/music/paulyudin-soft-hopeful-piano-164828.mp3'
+    ];
+    let musicPlaying = false;
+
+    function stopAllAudio() {
+        musicPlaying = false;
+        musicBtn.classList.remove('playing');
+        musicBtn.title = '背景音乐 · 点击播放';
+        bgMusic.pause();
+    }
+
+    function startMusic() {
+        const url = MUSIC_URLS[Math.floor(Math.random() * MUSIC_URLS.length)];
+        bgMusic.src = url;
+        bgMusic.volume = 0.3;
+        bgMusic.play().then(() => {
+            musicPlaying = true;
+            musicBtn.classList.add('playing');
+            musicBtn.title = '背景音乐 · 播放中 · 点击暂停';
+        }).catch(() => showToast('⚠️ 播放失败', 2000));
+    }
+
+    bgMusic.addEventListener('ended', () => {
+        if (!musicPlaying) return;
+        bgMusic.src = MUSIC_URLS[Math.floor(Math.random() * MUSIC_URLS.length)];
+        bgMusic.play();
+    });
+
+    musicBtn.addEventListener('click', () => {
+        if (musicPlaying) { stopAllAudio(); return; }
+        startMusic();
+    });
+</script>
+</body>
+</html>
